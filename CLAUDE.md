@@ -2,6 +2,29 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## 開発方針・決定事項（オーナー確認済み）
+
+このリポジトリはスノーボードレンタル店「レンタルトリプルエー」の予約システムです。以下は業務側と合意した方針で、コードを変更する際はこちらを優先してください。
+
+### 予約の運用ルール
+- **電話キャンセルは削除しない**: 電話で受けたキャンセルも予約データを削除（soft delete含む）せず、キャンセルフラグで管理する方針。キャンセル履歴を残し、集計から除外できるようにする。現状は専用のキャンセルフラグは無く、Web経由の `is_cancel_needs_confirmation` のみ存在（要実装）。
+- **予約連番（`build_number`）はスタッフ画面の新規予約でも採番する**: 来店日ごとの連番で、来店時に伝票を素早く探すために使う。顧客画面（`ClientReservationController`）は採番済みだが、スタッフ画面で実際に使われている `ReservationController::store()` は採番していない（設計ミス）。採番ロジックは未使用の `complete()` 側にあるので、それを `store()` に寄せるのが修正方針。
+
+### 電話予約（スタッフ画面からの新規予約）
+- 電話で受けた予約は、スタッフがスタッフ画面の新規予約から登録する。
+- **お客様のメールアドレス必須を解消したい**: 電話予約ではメールアドレスを聞けない場合があるため。現状は `ReservationController::storeHeader()` のバリデーションで `email` が `required`、`reservations.email` カラムも NOT NULL。任意入力にする場合は、メール送信処理（予約確認・編集/キャンセル用リンク）がメール無しでも動くよう合わせて対応する。
+
+### 伝票（PDF）
+- **合計金額は意図的に非表示**: 2日レンタル時の金額計算に不具合があるため、伝票では合計金額を出していない（e-Rental連携分のみ表示）。計算を直すまで表示を戻さないこと。
+- **「Model No」欄は将来の在庫管理用**: 現在は値を入れておらず未使用。消さずに残す。
+
+### 在庫管理
+- 在庫管理は未実装。ギアのマスターは「モデル」と「長さ（サイズ）」のみ持つ。`GearItem` の `is_stock_managed` / `stock_qty` は将来用で、業務では使っていない。
+
+### ドキュメントの置き場所
+- 業務フロー図・要件・設計などの成果物ドキュメントはリポジトリではなく、Googleドライブ `MyDocuments/RentalAAA/500_システム化` 配下に置く（ASISは `510_ASIS業務可視化`）。図はdraw.ioでファイルとして残す。
+- リポジトリに置くのはコードと、このCLAUDE.mdのような開発者向けメモのみ。
+
 ## Project Overview
 
 This is a Laravel 12 rental reservation system for snow sports equipment (snowboards, skis, wear, gloves, goggles) at ski resorts. It features:

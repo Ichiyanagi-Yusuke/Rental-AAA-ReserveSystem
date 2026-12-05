@@ -8,14 +8,18 @@
     <section class="page-header page-header-calendar">
         <div class="container">
             <h1>営業日カレンダー</h1>
-            <p>2025-2026シーズン</p>
+            <p>{{ $seasonYear }}-{{ $seasonYear + 1 }}シーズン</p>
         </div>
     </section>
 
     <section class="calendar-section">
         <div class="container">
             <div class="calendar-intro">
-                <h2 class="desktop-only-contents">営業期間：2025年12月13日〜2026年4月5日</h2>
+                @if($seasonOpenDate && $seasonCloseDate)
+                    <h2 class="desktop-only-contents">営業期間：{{ $seasonOpenDate->format('Y年n月j日') }}〜{{ $seasonCloseDate->format('Y年n月j日') }}</h2>
+                @else
+                    <h2 class="desktop-only-contents">営業期間は決まり次第お知らせいたします</h2>
+                @endif
                 <div class="calendar-legend">
                     @foreach($patterns as $pattern)
                         <div class="legend-item">
@@ -70,8 +74,8 @@
                             @endif
                         @endforeach
                     </div>
-                    @if($monthData['month'] == 4)
-                        <p class="season-end-note">※4月6日以降はシーズン終了のため休業いたします</p>
+                    @if($seasonCloseDate && $monthData['year'] == $seasonCloseDate->year && $monthData['month'] == $seasonCloseDate->month)
+                        <p class="season-end-note">※{{ $seasonCloseDate->copy()->addDay()->format('n月j日') }}以降はシーズン終了のため休業いたします</p>
                     @endif
                 </div>
             @endforeach

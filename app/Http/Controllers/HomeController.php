@@ -23,9 +23,11 @@ class HomeController extends Controller
 
     public function calendar()
     {
-        // シーズンの開始日と終了日を設定（現在のカレンダーから）
-        $startDate = Carbon::parse('2025-12-01');
-        $endDate = Carbon::parse('2026-04-30');
+        // シーズンは11月始まりで切り替える（10月末までにスタッフが営業カレンダーをメンテする運用）
+        // 表示範囲はシーズン年の12月1日〜翌年4月30日（スタッフ側の営業カレンダーと同じ12〜4月）
+        $seasonYear = BusinessCalendar::seasonYearFor(now());
+        $startDate = Carbon::create($seasonYear, 12, 1)->startOfDay();
+        $endDate = Carbon::create($seasonYear + 1, 4, 30)->endOfDay();
 
         // 指定期間のBusinessCalendarデータを取得（patternとリレーション）
         $calendars = BusinessCalendar::with('pattern')
@@ -35,6 +37,11 @@ class HomeController extends Controller
             ->keyBy(function($item) {
                 return $item->date->format('Y-m-d');
             });
+
+        // 営業期間（シーズン中の最初と最後の営業日）。未設定なら null
+        $openDates = $calendars->filter(fn ($item) => $item->pattern && $item->pattern->is_open);
+        $seasonOpenDate = $openDates->isNotEmpty() ? $openDates->first()->date : null;
+        $seasonCloseDate = $openDates->isNotEmpty() ? $openDates->last()->date : null;
 
         // 営業パターンの凡例用データを取得
         $patterns = BusinessPattern::where('is_open', true)
@@ -88,7 +95,7 @@ class HomeController extends Controller
             $currentMonth->addMonth();
         }
 
-        return view('client.calendar', compact('months', 'patterns'));
+        return view('client.calendar', compact('months', 'patterns', 'seasonYear', 'seasonOpenDate', 'seasonCloseDate'));
     }
 
     public function pricing()

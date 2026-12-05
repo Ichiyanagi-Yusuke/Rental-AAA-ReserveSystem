@@ -45,7 +45,7 @@
             <x-input-label for="thumbnail" value="サムネイル画像" />
             @if (isset($newsPost) && $newsPost->thumbnail)
                 <div class="mb-2">
-                    <img src="{{ asset('storage/' . $newsPost->thumbnail) }}" alt="Thumbnail"
+                    <img src="{{ $newsPost->thumbnail_url }}" alt="Thumbnail"
                         class="h-32 object-cover rounded">
                 </div>
             @endif

@@ -28,10 +28,9 @@
                 @forelse($posts as $post)
                     <article class="news-list-item" data-category="{{ $post->category }}">
                         <div class="news-list-image"
-                            style="
-                                background-image: url('{{ $post->thumbnail ? asset('storage/' . $post->thumbnail) : asset('images/no-image.jpg') }}');
-                                background-size: cover;
-                            ">
+                            @if ($post->thumbnail_url)
+                                style="background-image: url('{{ $post->thumbnail_url }}'); background-size: cover; background-position: center;"
+                            @endif>
                         </div>
                         <div class="news-list-content">
                             <div class="news-list-meta">

@@ -30,6 +30,10 @@ Route::get('/calendar', [HomeController::class, 'calendar'])->name('client.calen
 
 Route::get('/news', [PublicNewsController::class, 'index'])->name('client.news.index');
 Route::get('/news/{id}', [PublicNewsController::class, 'show'])->name('client.news.show');
+// ブログ/お知らせのサムネイル画像を配信（public/storage のシンボリックリンクが無い環境でも表示できるようにする）
+Route::get('/news-images/{filename}', [PublicNewsController::class, 'thumbnail'])
+    ->where('filename', '[A-Za-z0-9._-]+')
+    ->name('client.news.thumbnail');
 
 // クライアント向け予約ページ
 use App\Http\Controllers\ClientReservationController;

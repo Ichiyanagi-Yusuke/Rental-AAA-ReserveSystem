@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\NewsPost;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class PublicNewsController extends Controller
 {
@@ -32,5 +33,21 @@ class PublicNewsController extends Controller
             ->first();
 
         return view('client.news.show', compact('post', 'prev', 'next'));
+    }
+
+    /**
+     * サムネイル画像を storage/app/public/news から直接返す。
+     * public/storage のシンボリックリンク（storage:link）に依存しない。
+     */
+    public function thumbnail(string $filename)
+    {
+        $path = 'news/'.$filename;
+        $disk = Storage::disk('public');
+
+        abort_unless($disk->exists($path), 404);
+
+        return $disk->response($path, null, [
+            'Cache-Control' => 'public, max-age=604800',
+        ]);
     }
 }

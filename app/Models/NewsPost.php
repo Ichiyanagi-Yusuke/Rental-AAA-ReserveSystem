@@ -35,6 +35,18 @@ class NewsPost extends Model
         };
     }
 
+    /**
+     * サムネイル画像のURL（未設定時は null）
+     */
+    public function getThumbnailUrlAttribute(): ?string
+    {
+        if (empty($this->thumbnail)) {
+            return null;
+        }
+
+        return route('client.news.thumbnail', ['filename' => basename($this->thumbnail)]);
+    }
+
     // セクションとのリレーション
     public function sections()
     {
